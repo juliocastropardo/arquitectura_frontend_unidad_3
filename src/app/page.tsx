@@ -1,25 +1,18 @@
 import { FluxView } from "@/components/FluxView";
+import styles from "./page.module.css";
 
 export default function Home() {
   return (
-    <main
-      style={{
-        padding: "2rem 1.5rem",
-        maxWidth: "720px",
-        margin: "0 auto",
-      }}
-    >
-      <header style={{ marginBottom: "1.5rem" }}>
-        <p style={{ margin: 0, color: "#64748b", fontSize: "0.9rem" }}>
-          Plataforma logística (contexto) — demostración técnica
-        </p>
-        <h1 style={{ margin: "0.35rem 0 0", fontSize: "1.75rem" }}>
-          Prototipo: patrón Flux en React
-        </h1>
-        <p style={{ margin: "0.75rem 0 0", lineHeight: 1.55, color: "#334155" }}>
-          Vista mínima acoplada a un <strong>store</strong> central. La interfaz dispara
-          una acción (<code>dispatch</code>); el store notifica suscriptores y la UI se
-          actualiza sin mutar estado desde el componente.
+    <main className={styles.main}>
+      <header className={styles.header}>
+        <p className={styles.kicker}>Plataforma logística · demostración técnica</p>
+        <h1 className={styles.title}>Patrón Flux en React</h1>
+        <p className={styles.lead}>
+          Cuatro capas alineadas al diagrama: <strong>presentación</strong> (
+          <code>FluxView</code>), <strong>orquestación</strong> (<code>counterOrchestration</code>
+          ), <strong>store</strong> (<code>store.ts</code>) y <strong>servicios/API</strong> (
+          <code>counterApi</code>). La vista no llama a HTTP: delega en orquestación, que despacha
+          acciones tipadas al store.
         </p>
       </header>
       <FluxView />

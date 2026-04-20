@@ -2,47 +2,77 @@
 
 import { useEffect, useState } from "react";
 import { store } from "@/lib/store";
+import {
+  orchestrateIncrementFromServer,
+  orchestrateLocalIncrement,
+} from "@/orchestration/counterOrchestration";
+import styles from "./FluxView.module.css";
 
 /**
- * Vista: solo renderiza estado del store y despacha acciones.
- * Flujo unidireccional: UI → dispatch → store → subscribe → re-render.
+ * Capa Presentación (Vista): UI, eventos y feedback.
+ * No llama a HTTP ni contiene reglas de negocio; delega en orquestación.
  */
 export function FluxView() {
   const [count, setCount] = useState(() => store.getState());
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     return store.subscribe(() => setCount(store.getState()));
   }, []);
 
+  const onServerIncrement = async () => {
+    setLoading(true);
+    try {
+      await orchestrateIncrementFromServer();
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <section
-      style={{
-        marginTop: "1.25rem",
-        padding: "1rem 1.25rem",
-        border: "1px solid #cbd5e1",
-        borderRadius: "8px",
-        maxWidth: "320px",
-        background: "#f8fafc",
-      }}
+      className={styles.card}
+      aria-labelledby="counter-heading"
+      aria-busy={loading}
     >
-      <p style={{ margin: "0 0 0.75rem", fontSize: "1.1rem" }}>
-        Contador: <strong>{count}</strong>
+      <p id="counter-heading" className={styles.eyebrow}>
+        Estado en store
       </p>
-      <button
-        type="button"
-        onClick={() => store.dispatch()}
-        style={{
-          padding: "0.5rem 1rem",
-          borderRadius: "6px",
-          border: "1px solid #2563eb",
-          background: "#2563eb",
-          color: "#fff",
-          cursor: "pointer",
-          fontSize: "0.95rem",
-        }}
-      >
-        Incrementar
-      </button>
+      <div className={styles.displayBlock}>
+        <p className={styles.value} aria-live="polite" aria-atomic="true">
+          {count}
+        </p>
+        {loading ? (
+          <span className={styles.status} role="status">
+            <span className={styles.spinner} aria-hidden />
+            Sincronizando con servidor…
+          </span>
+        ) : null}
+      </div>
+
+      <div className={styles.actions}>
+        <button
+          type="button"
+          className={`${styles.btn} ${styles.btnPrimary}`}
+          onClick={() => orchestrateLocalIncrement()}
+        >
+          +1 local
+        </button>
+        <button
+          type="button"
+          className={`${styles.btn} ${styles.btnSecondary}`}
+          onClick={() => void onServerIncrement()}
+          disabled={loading}
+        >
+          +1 vía API (simulada)
+        </button>
+      </div>
+
+      <p className={styles.hint}>
+        <strong>Local:</strong> orquestación → store.{" "}
+        <strong>API:</strong> orquestación → servicio (mock) → mapeo DTO → store. La vista no usa{" "}
+        <code>fetch</code>.
+      </p>
     </section>
   );
 }

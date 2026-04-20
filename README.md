@@ -1,26 +1,36 @@
-# Prototipo Next.js — Flux (store + vista)
+# Prototipo Next.js — Flux y capas (Vista, Orquestación, Store, API)
 
-Aplicación mínima con **Next.js 14** y **TypeScript** que ilustra un flujo tipo **Flux**:
+Aplicación con **Next.js 14** y **TypeScript** alineada al diagrama de **cuatro capas**:
 
-- `src/lib/store.ts`: estado central, `dispatch` y `subscribe`.
-- `src/components/FluxView.tsx`: componente cliente que lee el store y despacha acciones.
+| Capa | Carpeta / archivo |
+|------|-------------------|
+| Presentación (Vista) | `src/components/FluxView.tsx` |
+| Orquestación — acciones / casos de uso | `src/orchestration/counterOrchestration.ts` |
+| Estado central (Store) | `src/lib/store.ts` |
+| Servicios / API | `src/services/counterApi.ts` |
+
+La vista **no** llama a HTTP: invoca funciones de orquestación. La orquestación llama al servicio (simulado con latencia), mapea el DTO y despacha acciones tipadas al store.
 
 ## Requisitos
 
-- Node.js 18 o superior  
-- npm (incluido con Node)
+- Node.js 18+
+- npm
 
 ## Instalación y ejecución
 
+Desde esta carpeta (`arquitectura_frontend_unidad_3`):
+
 ```bash
-cd prototipo
 npm install
 npm run dev
 ```
 
-Abrir en el navegador: [http://localhost:3000](http://localhost:3000)
+Abrir [http://localhost:3000](http://localhost:3000).
 
-## Build de producción
+- **Incrementar (local):** orquestación → `store.dispatch({ type: 'INCREMENT' })`.
+- **Incrementar vía API (simulada):** orquestación → `fetchServerIncrement` → mapeo DTO → `store.dispatch({ type: 'SET_COUNT', payload })`.
+
+## Build
 
 ```bash
 npm run build
@@ -30,19 +40,14 @@ npm start
 ## Estructura
 
 ```
-prototipo/
-├── src/
-│   ├── app/
-│   │   ├── layout.tsx
-│   │   ├── page.tsx
-│   │   └── globals.css
-│   ├── components/
-│   │   └── FluxView.tsx
-│   └── lib/
-│       └── store.ts
-├── package.json
-├── tsconfig.json
-└── next.config.mjs
+src/
+├── app/
+├── components/
+│   └── FluxView.tsx
+├── lib/
+│   └── store.ts
+├── orchestration/
+│   └── counterOrchestration.ts
+└── services/
+    └── counterApi.ts
 ```
-
-Este código es el que debe enlazarse en el documento Word como **repositorio de código fuente** y demostrarse en el **video** de la entrega.

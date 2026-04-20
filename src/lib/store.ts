@@ -1,7 +1,12 @@
 /**
- * Store mínimo estilo Flux: estado central, dispatch y suscripción.
- * La vista no muta el contador directamente; solo invoca dispatch().
+ * Capa Estado central (Store): fuente única de verdad, dispatch y suscripción.
+ * Recibe acciones tipadas; la lógica pura de transición vive aquí (estilo reducer mínimo).
  */
+
+export type CounterAction =
+  | { type: "INCREMENT" }
+  | { type: "SET_COUNT"; payload: number };
+
 export class Store {
   private count = 0;
   private listeners: Array<() => void> = [];
@@ -10,8 +15,12 @@ export class Store {
     return this.count;
   }
 
-  dispatch(): void {
-    this.count += 1;
+  dispatch(action: CounterAction): void {
+    if (action.type === "INCREMENT") {
+      this.count += 1;
+    } else if (action.type === "SET_COUNT") {
+      this.count = action.payload;
+    }
     this.listeners.forEach((listener) => listener());
   }
 
